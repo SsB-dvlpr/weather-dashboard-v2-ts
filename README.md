@@ -16,8 +16,6 @@
 
 ---
 
-
-
 ## 🚀 Canlı Demo
 
 👉 **https://ssb-dvlpr.github.io/weather-dashboard/**
