@@ -1,103 +1,86 @@
-<div align="center">
+# Weather Dashboard (TypeScript)
 
-# 🌤️ Weather Dashboard
+Open-Meteo API verilerini kullanan, strict TypeScript ve Tailwind CSS ile geliştirilmiş modern hava durumu uygulaması.
 
-**Şehrini yaz, anlık havayı gör. Son aramaların hep elinin altında.**
-
-[![Canlı Demo](https://img.shields.io/badge/Canlı_Demo-Aç-38bdf8?style=for-the-badge)](https://ssb-dvlpr.github.io/weather-dashboard/)
-
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
-
-</div>
+**Canlı Demo:** [https://ssb-dvlpr.github.io/weather-dashboard-v2-ts/](https://ssb-dvlpr.github.io/weather-dashboard-v2-ts/)
 
 ---
 
-## 🚀 Canlı Demo
+## Özellikler
 
-👉 **https://ssb-dvlpr.github.io/weather-dashboard/**
+- **Şehir Arama:** Şehir adına göre koordinat çözümleme (Geocoding) ve anlık veri getirme.
+- **Konum Desteği (Geolocation):** Tarayıcı konum izniyle bulunulan bölgenin hava durumunu otomatik çekme.
+- **Anlık Hava Durumu ve 4 Temel Metrik:** Sıcaklık, hissedilen sıcaklık, nem, rüzgâr hızı ve hava durumu açıklaması.
+- **5 Günlük ve 3 Saatlik Tahmin:** Günlük minimum/maksimum sıcaklık özetleri ve 3 saatlik aralıklara bölünmüş detaylı tahmin akışı.
+- **Dinamik Gece/Gündüz İkonları:** Open-Meteo'dan dönen `is_day` bilgisine göre açık ve parçalı bulutlu havalarda güneş/ay varyantlarının otomatik değişimi.
+- **Birim Geçişi (°C / °F):** Tüm anlık ve tahmin verilerinin sayfa yenilenmeden anlık olarak dönüştürülmesi.
+- **Arama Geçmişi:** `localStorage` tabanlı kalıcı arama geçmişi ile son aranan şehirlere hızlı erişim.
 
-## ✨ Özellikler
+---
 
-- 🔎 Şehir adıyla anlık **sıcaklık** ve **rüzgâr hızı**
-- 📍 API'nin bulduğu **gerçek yer adı ve ülke** gösterimi (yanlış eşleşmeyi kullanıcı görür)
-- 🕘 Son **5 arama** geçmişi: tekrarsız, sayfa yenilense de kalır
-- 👆 Geçmişteki şehre tıklayınca **tekrar arama**
-- 🧹 **Geçmişi Temizle** butonu
-- 🛡️ Hata yönetimi: boş giriş, şehir bulunamadı, sunucu hatası, internet yok
-- ⏳ "Yükleniyor..." göstergesi ve arama sırasında **buton kilidi**
-- 📱 Mobil uyumlu, koyu tema tasarım
+## Öne Çıkan Teknik Detaylar
 
-## 🧠 Nasıl Çalışıyor?
+- **Strict TypeScript Yapılandırması:** Derleme aşamasında olası tip hatalarını yakalamak için katı tip denetimi (`strict: true`) ile geliştirildi.
+- **Runtime Tip Doğrulaması (`unknown` + Type Guards):** Harici API yanıtları ve `localStorage` verileri `as` (type assertion) kullanılmadan `unknown` olarak karşılanır; özel runtime type guard fonksiyonları ile doğrulanarak tip daraltma (type narrowing) yapılır.
+- **Race Condition Koruması:** Hızlı ardışık isteklerde eski yanıtların güncel arayüzü ezmesini engellemek için `isLoading` durum kontrolü uygulanır.
+- **Tip Güvenli DOM Yardımcıları:** `null` kontrolü yapan ve beklenen HTML element tipini doğrulayan yardımcı fonksiyonlar ile güvenli DOM manipülasyonu sağlanır.
+- **Benzersiz Gradient ID'li Inline SVG'ler:** Aynı sayfada birden fazla hava durumu ikonu render edildiğinde SVG `<defs>` çakışmalarını önlemek için her ikonda benzersiz gradient ID'leri üretilir.
 
+---
+
+## Kullanılan Teknolojiler
+
+- **Dil:** TypeScript
+- **Build & Dev Aracı:** Vite
+- **Stil:** Tailwind CSS
+- **İşaretleme:** HTML5
+- **Veri Kaynağı:** Open-Meteo Weather & Geocoding API
+
+---
+
+## Proje Yapısı
+
+```text
+weather-dashboard-v2-ts/
+├── index.html          # Uygulama arayüzü ve temel HTML iskeleti
+├── package.json        # Proje bağımlılıkları ve npm scriptleri
+├── tsconfig.json       # Strict TypeScript derleyici yapılandırması
+└── script/
+    ├── script.ts       # API istekleri, durum yönetimi ve DOM güncellemeleri
+    ├── types.ts        # Arayüzler, tip tanımları ve runtime type guard'lar
+    └── icons.ts        # Dinamik gece/gündüz destekli inline SVG ikon üreticisi
 ```
-Şehir adı ──► Geocoding API ──► enlem + boylam ──► Forecast API ──► sıcaklık + rüzgâr ──► ekran
-                                                                                  └──► localStorage (geçmiş)
-```
 
-1. Kullanıcı şehir adını yazar.
-2. Geocoding API şehrin koordinatını ve gerçek adını döndürür.
-3. Bu koordinatla Forecast API'ye ikinci istek atılır (ikinci istek ilkine bağlıdır).
-4. Gelen JSON'dan değerler seçilip `textContent` ile sayfaya yazılır.
-5. Bulunan şehir `localStorage`'a kaydedilir (tekrarsız, en fazla 5 kayıt).
+---
 
-## 🛠️ Kullanılan Teknolojiler
+## Kurulum ve Çalıştırma
 
-| Alan       | Teknoloji                                                                             |
-| ---------- | ------------------------------------------------------------------------------------- |
-| Arayüz     | HTML, Tailwind CSS                                                                    |
-| Mantık     | JavaScript (`fetch`, `async/await`, `try/catch/finally`)                              |
-| Veri       | [Open-Meteo API](https://open-meteo.com/) (Geocoding + Forecast, anahtar gerektirmez) |
-| Saklama    | `localStorage`                                                                        |
-| Geliştirme | Vite                                                                                  |
-| Yayın      | GitHub Actions + GitHub Pages                                                         |
-
-## 📚 Öğrendiklerim
-
-- Başka bir siteden `fetch` ile veri çekmeyi (API herkese açıksa çalışır) ve iki API'yi zincirlemeyi: ikinci istek, ilkinin sonucuna bağlı.
-- JSON olarak gelen veriyi seçip HTML'de güvenli şekilde (`textContent`) göstermeyi.
-- `localStorage` mantığını: diziyi `JSON.stringify` / `JSON.parse` ile saklamayı ve kayıt yokken `getItem`'in `null` döndürdüğünü (`|| []` ile çözüm).
-- `try / catch / finally` ile hata yönetimini: internet yokken kullanıcıya mesaj göstermek, `finally` ile işlem bitince butonu tekrar açmak.
-- `response.ok` ile sunucu hatalarını yakalamayı.
-- Vite + Tailwind kurulumunu ve GitHub Actions ile otomatik deploy'u.
-
-## 💻 Yerelde Çalıştırma
+Projeyi yerel ortamınızda çalıştırmak için:
 
 ```bash
-git clone https://github.com/SsB-dvlpr/weather-dashboard.git
-cd weather-dashboard
+# Repoyu klonlayın
+git clone [https://github.com/SsB-dvlpr/weather-dashboard-v2-ts.git](https://github.com/SsB-dvlpr/weather-dashboard-v2-ts.git)
+cd weather-dashboard-v2-ts
+
+# Bağımlılıkları yükleyin
 npm install
+```
+
+### Kullanılabilir Komutlar
+
+```bash
+# Geliştirme sunucusunu başlatır
 npm run dev
+
+# TypeScript tip kontrolünü çalıştırır (çıktı üretmeden)
+npm run type-check
+
+# Üretim (production) derlemesini oluşturur
+npm run build
 ```
-
-Üretim paketi için: `npm run build`
-
-## 📁 Proje Yapısı
-
-```
-weather-dashboard/
-├── .github/workflows/deploy.yml   # otomatik deploy
-├── index.html                     # sayfa yapısı
-├── script.js                      # uygulama mantığı
-├── style.css                      # Tailwind girişi
-├── vite.config.js                 # Vite + Tailwind + base ayarı
-└── package.json
-```
-
-## 🔮 Sonraki Adımlar
-
-- [ ] Nem ve yağış bilgisi
-- [ ] Günlük tahmin (5 gün)
-- [ ] Sıcaklık birimi seçimi (°C / °F)
-- [ ] Konum izniyle otomatik şehir
 
 ---
 
-<div align="center">
+## Veri Kaynağı Notu
 
-**SsB-dvlpr** tarafından yapıldı · Full-stack yolculuğunun Gün 55-56 projesi
-
-</div>
+Hava durumu verileri **Open-Meteo API** üzerinden sağlanmaktadır. Veriler genellikle **15 dakikalık** periyotlarla güncellenir. Farklı hava durumu servisleri farklı meteorolojik tahmin modelleri (ör. ECMWF, GFS, ICON) kullandığından, diğer platformlarla aralarında küçük sıcaklık veya durum farkları görülebilir.
